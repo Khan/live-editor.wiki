@@ -13,30 +13,39 @@ All assertions should be within a test() callback. Each test() method will re-ru
         isEqual( makeNumber(), 5, "makeNumber() returns 5." );
     });
 
-# testIO()
-
-If you wish to test the I/O of a program you'll need to set up a separate test structure separate from the other `test()` calls. A call to `testIO()` will execute the entire program and evaluate the output and inject input, where appropriate. A call to `testIO()` is not compatible with a call to `test()`, you will need to run these operations separately (as `testIO()` needs to inject the expected output and input statements ahead of time, whereas `test()` runs after the program has finished executing).
-
-    testIO([
-      { print: "Strict equals." },
-      { print: /RegExp equals/i },
-      { print: true }, // Any print statement will do
-      { input: "Input string" },
-      { inputNumber: Number }, // Inputs a number
-    ]);
-    
-    // For example:
-    testIO([
-      { input: "John" },
-      { input: "Resig" },
-      { print: /John Resig/ }
-    ]);
-
-All testIO commands must be specified in order. If an unexpected command is found (such as an extra print statement) then an error message will be thrown and the execution will continue.
-
 # Assertions
 
 These are the methods that can be used to evaluate the results of a user's program. They should only be used within a `test()` function.
+
+## testPrint()
+
+The `testPrint` method evaluates the text of a printed statement and asserts if it matches the expected result. There are a few ways in which you can use a `testPrint` call, all of which are shown below.
+
+    test(function() {
+      testPrint( "Strict equals." );
+      testPrint( /RegExp equals/i );
+      testPrint( true ); // Any print statement will do
+      testPrint(function( text ) {
+        return text.indexOf( "Hello" ) < 0;
+      });
+    });
+
+`testPrint` returns `true` or `false`, depending upon if the test passed, or not.
+
+## testInput()
+
+`testInput` inputs the specified text into the next available input (either `input` or `inputNumber`).
+
+    test(function() {
+      testInput( "Input String." );
+      testInput(function( text ) {
+        return text === "Y" ? "N" : "Y";
+      });
+    });
+
+The default is to take a string and feed that into the input. `testInput` can also take a function (which receives the text of the input prompt as an argument) - the return result is fed into the input prompt.
+
+`testInput` returns `true` if a matching input was found.
 
 ## isEqual()
 
