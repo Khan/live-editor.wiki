@@ -1,27 +1,55 @@
 There are a number of testing methods that can be used to validate the user's code.
 
+All test assertions will be contained in one of the major testing methods: `test()`, `testIO()`, `testAnswer()`. All of these testing methods are mutually exclusive: Only use `test()` on programs that don't have IO, only use `testIO()` on programs that have IO, and only use `testAnswer()` on programs that aren't meant to be edited or run by the user.
+
 # test()
 
-All assertions should be within a test() callback. Each test() method will re-run the user's code for analysis, after which the assertions within the test() callback will be run.
+All non-IO assertions should be within a `test()` callback. Each `test()` method will re-run the user's code for analysis, after which the assertions within the `test()` callback will be run.
 
     test( ["Test Name",] function() {
         // assert, isEqual, etc. go in here.
     });
     
     // For example:
-    test( "Test with 5" function() {
+    test( "Test with 5", function() {
         isEqual( makeNumber(), 5, "makeNumber() returns 5." );
     });
 
+# testIO()
+
+If you're going to test the program's IO you'll need to have a `testIO()` callback. It works similarly to `test()` but will run while the user's code is executing, evaluating the code as it runs. This evaluation step will be done before the user's code is able to be interacted with.
+
+    test( ["Test Name",] function() {
+        // testPrint, testInput go in here
+    });
+    
+    // For example:
+    test( "Add 5 to a number", function() {
+        testInput( 5 );
+        testPrint( "10" );
+    });
+
+# testAnswer()
+
+Finally, if you wish to prevent evaluation of the code and instead have the student evaluate the code themselves, answering a question about that evaluation, you can use `testAnswer()`. A statement like the following:
+
+    testAnswer( "What will blah() return?", "3" );
+
+Will require the student to answer 3 in order to progress to the next problem. The UI for this will look something like the following:
+
+![testAnswer UI](http://ejohn.org/files/screen/labs-cs-testAnswer.png)
+
+Hints are still available in this mode, however no evaluation of the program will be done (and thus, no errors, test methods, or IO will occur).
+
 # Assertions
 
-These are the methods that can be used to evaluate the results of a user's program. They should only be used within a `test()` function.
+These are the methods that can be used to evaluate the results of a user's program. They should only be used within a `test()` or `testIO()` callback function.
 
 ## testPrint()
 
 The `testPrint` method evaluates the text of a printed statement and asserts if it matches the expected result. There are a few ways in which you can use a `testPrint` call, all of which are shown below.
 
-    test(function() {
+    testIO(function() {
       testPrint( "Strict equals." );
       testPrint( /RegExp equals/i );
       testPrint( true ); // Any print statement will do
@@ -36,7 +64,7 @@ The `testPrint` method evaluates the text of a printed statement and asserts if 
 
 `testInput` inputs the specified text into the next available input (either `input` or `inputNumber`).
 
-    test(function() {
+    testIO(function() {
       testInput( "Input String." );
       testInput(function( text ) {
         return text === "Y" ? "N" : "Y";
