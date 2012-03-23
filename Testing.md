@@ -45,6 +45,19 @@ Hints are still available in this mode, however no evaluation of the program wil
 
 These are the methods that can be used to evaluate the results of a user's program. They should only be used within a `test()` or `testIO()` callback function.
 
+# task()
+
+Tasks are a way of grouping assertions into a logical unit that will make it easier for the user to understand. For example you could create a task "Print out the first name." which actually groups the `testPrint` assertion.
+
+    testIO(function() {
+        task( "Ask for the first name." );
+        testInput( "John" );
+        task( "Ask for the last name." );
+        testInput( "Resig" );
+        task( "Print out the full name." );
+        testPrint( /John Resig/ );
+    });
+
 ## testPrint()
 
 The `testPrint` method evaluates the text of a printed statement and asserts if it matches the expected result. There are a few ways in which you can use a `testPrint` call, all of which are shown below.
