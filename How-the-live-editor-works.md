@@ -1,4 +1,4 @@
-![Diagram of live editor](https://ka-perseus-images.s3.amazonaws.com/2e01166e6be591c48f2933ffca97ac634819c1c6.png)
+![Diagram of live editor](https://cloud.githubusercontent.com/assets/297042/3902260/54a14b3c-22bb-11e4-847c-042374f687ba.png)
 
 ## The basic setup
 
