@@ -25,12 +25,12 @@ window.liveEditor = new LiveEditor(options);
 
 1. When the user types in code, that triggers the ACE editor's "change" event. See LiveEditor.bind in [live-editor.js](https://github.com/Khan/live-editor/blob/master/js/live-editor.js)
 2. LiveEditor posts a message to the exec iframe with the current code. See LiveEditor.runCode in [live-editor.js](https://github.com/Khan/live-editor/blob/master/js/live-editor.js)
-3. When the exec iframe receives a message with code in it, it will send it through a series of steps to check for errors. See Output.runCode in [output.js](https://github.com/Khan/live-editor/blob/master/js/exec/output.js#L1211)
+3. When the exec iframe receives a message with code in it, it will send it through a series of steps to check for errors. See Output.runCode in [output.js](https://github.com/Khan/live-editor/blob/master/js/exec/output.js)
   1. It will first send the code to the JSHint worker. That worker will respond back with any encountered errors.
   2. It will then send the code through BabyHint (not in a worker, as it's not super intensive), and will merge together JSHint errors and BabyHint errors. 
   3. It will then send the code and any associated tests (like for coding challenges) to the test worker. 
   4. If there are hint-related errors, it will display them using Output.handleError.  Otherwise, it will proceed to sending it to the associated output mechanism.
-4. Currently, the only output mechanism is CanvasOutput, but this could change in the future. When the code gets sent to CanvasOutput, it goes through another ProcessingJS-specific process. See CanvasOutput.runCode in [output.js](https://github.com/Khan/live-editor/blob/master/js/exec/output.js#L1211
+4. Currently, the only output mechanism is CanvasOutput, but this could change in the future. When the code gets sent to CanvasOutput, it goes through another ProcessingJS-specific process. See CanvasOutput.runCode in [output.js](https://github.com/Khan/live-editor/blob/master/js/exec/output.js)
   1. It first caches any images found in the code using CanvasOutput.cacheImages.
   2. Then it sends the code to the ProcessingJS worker, which returns an error if the code is perceived to be "slow-running."
   3. If the worker doesn't report back in a given amount of time, it assumes that it has an infinite loop and reports an error to the user.
