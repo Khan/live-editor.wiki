@@ -1,5 +1,3 @@
-![Diagram of live editor](https://cloud.githubusercontent.com/assets/297042/3902260/54a14b3c-22bb-11e4-847c-042374f687ba.png)
-
 ## The basic setup
 
 The live editor consists of two main components:
@@ -7,6 +5,8 @@ The live editor consists of two main components:
 The code editor is on the left hand side, and by default, it is powered by the ACE editor. Other editors can also be plugged in (like the Blockly editor).
 
 The canvas output is on the right hand side in an iframe, and it executes code using the ProcessingJS library. On Khan Academy, that iframe is on a separate domain so that users can't access Khan Academy user credentials. Be aware of that if running this on an authenticated domain.
+
+![Diagram of live editor](https://cloud.githubusercontent.com/assets/297042/3902260/54a14b3c-22bb-11e4-847c-042374f687ba.png)
 
 Everything is kicked off by instantiating a new `LiveEditor()` on a page, giving it a div to live inside, and specifying paths if necessary:
 
