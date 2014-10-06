@@ -25,12 +25,12 @@ window.liveEditor = new LiveEditor(options);
 
 1. When the user types in code, that triggers the ACE editor's "change" event. See `LiveEditor.bind` in [live-editor.js](https://github.com/Khan/live-editor/blob/master/js/live-editor.js)
 2. LiveEditor posts a message to the exec iframe with the current code. See `LiveEditor.runCode` in [live-editor.js](https://github.com/Khan/live-editor/blob/master/js/live-editor.js)
-3. When the exec iframe receives a message with code in it, it will send it through a series of steps to check for errors. See `Output.runCode` in [output.js](https://github.com/Khan/live-editor/blob/master/js/exec/output.js)
+3. When the exec iframe receives a message with code in it, it will send it through a series of steps to check for errors. See `Output.runCode` in [output.js](https://github.com/Khan/live-editor/blob/master/js/output/shared/output.js)
   1. It will first send the code to the JSHint worker. That worker will respond back with any encountered errors.
   2. It will then send the code through BabyHint (not in a worker, as it's not super intensive), and will merge together JSHint errors and BabyHint errors. 
   3. It will then send the code and any associated tests (like for coding challenges) to the test worker. 
   4. If there are hint-related errors, it will display them using `Output.handleError`.  Otherwise, it will proceed to sending it to the associated output mechanism.
-4. Currently, the only output mechanism is `CanvasOutput`, but this could change in the future. When the code gets sent to `CanvasOutput`, it goes through a ProcessingJS-specific process. See `CanvasOutput.runCode` in [output.js](https://github.com/Khan/live-editor/blob/master/js/exec/output.js)
+4. Currently, the only output mechanism is `CanvasOutput`, but this could change in the future. When the code gets sent to `CanvasOutput`, it goes through a ProcessingJS-specific process. See `CanvasOutput.runCode` in [output.js](https://github.com/Khan/live-editor/blob/master/js/output/shared/output.js)
   1. It first caches any images found in the code using `CanvasOutput.cacheImages`.
   2. Then it sends the code to the ProcessingJS worker, which returns an error if the code is perceived to be "slow-running."
   3. If the worker doesn't report back in a given amount of time, it assumes that it has an infinite loop and reports an error to the user.
@@ -40,13 +40,13 @@ window.liveEditor = new LiveEditor(options);
 
 ### JSHint Worker
 
-See [js/workers/jshint-worker.js](https://github.com/Khan/live-editor/blob/master/js/workers/jshint-worker.js), external/jshint/jshint.js, external/es5-shim/es5-shim.js
+See [js/workers/pjs/jshint-worker.js](https://github.com/Khan/live-editor/blob/master/js/workers/pjs/jshint-worker.js), external/jshint/jshint.js, external/es5-shim/es5-shim.js
 
 The JSHint worker delay loads its dependencies (ES5-shim and JSHint), due to the need on Khan Academy to communicate the user's language. Our JSHint is a custom fork both because it has translated message strings and has more friendly, helpful messages. 
 
 ### BabyHint
 
-See [js/exec/babyhint.js](https://github.com/Khan/live-editor/blob/master/js/exec/babyhint.js)
+See [js/output/pjs/babyhint.js](https://github.com/Khan/live-editor/blob/master/js/output/pjs/babyhint.js)
 
 The BabyHint library does an additional series of checks that JSHint does not do:
 * It checks for misspellings of functions/variable names, and throws an error suggesting the correct spelling based on ProcessingJS keywords and program variables.
@@ -57,7 +57,7 @@ The BabyHint library does an additional series of checks that JSHint does not do
 
 ### Test Worker
 
-See: [js/workers/test-worker.js](https://github.com/Khan/live-editor/blob/master/js/workers/test-worker.js), [js/workers/output-tester.js](https://github.com/Khan/live-editor/blob/master/js/workers/output-tester.js), external/structuredjs/structured.js
+See: [js/workers/pjs/test-worker.js](https://github.com/Khan/live-editor/blob/master/js/workers/pjs/test-worker.js), [js/output/shared/output-tester.js](https://github.com/Khan/live-editor/blob/master/js/output/shared/output-tester.js), external/structuredjs/structured.js
 
 This worker is used for checking user code against specified tests. This is used in the coding challenges in the Khan Academy curriculum, to help the student practice what they've learnt and get feedback about how well they're doing. 
 
@@ -67,7 +67,7 @@ Once the worker gets the results from `OutputTester`, it will return an array of
 
 ### ProcessingJS Worker
 
-See: [js/workers/worker.js](https://github.com/Khan/live-editor/blob/master/js/workers/worker.js), [js/workers/processing-stubs.js](https://github.com/Khan/live-editor/blob/master/js/workers/processing-stubs.js)
+See: [js/workers/pjs/worker.js](https://github.com/Khan/live-editor/blob/master/js/workers/pjs/worker.js), [js/workers/pjs/processing-stubs.js](https://github.com/Khan/live-editor/blob/master/js/workers/pjs/processing-stubs.js)
 
 This worker includes a stubs file for ProcessingJS, since we can't use `<canvas>` in workers. It calculates an estimated runtime cost for the code, by assigning a minimal cost to each non-canvas-related function and a higher cost to canvas-related functions, since canvas paints are more expensive. It then runs the code, and sends back an error if the total estimated runtime cost is above a particular threshold.
 
