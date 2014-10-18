@@ -73,7 +73,7 @@ This worker includes a stubs file for ProcessingJS, since we can't use `<canvas>
 
 ### ProcessingJS Code Injection
 
-See: [js/exec/output.js](https://github.com/Khan/live-editor/blob/master/js/exec/output.js#L1211)
+See: [js/output/pjs/pjs-output.js](https://github.com/Khan/live-editor/blob/master/js/output/pjs/pjs-output.js#L865)
 
 Once the code has gone through all the checks and is error-free, it's ready to be executed by `Output.injectCode`. If it's the first time the code has been injected, it's just executed normally. If there's a code change and another call to `Output.injectCode`, then the function decides what aspects of the code to dynamically inject. That way, users can change the contents of the draw function and just see the effect of that on the current state of animation.
 
