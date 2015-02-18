@@ -1,1 +1,1 @@
-Welcome to the canvas-editor wiki!
+Welcome to the live-editor wiki!
