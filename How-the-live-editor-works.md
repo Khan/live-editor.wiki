@@ -2,9 +2,9 @@
 
 The live editor consists of two main components:
 
-The code editor is on the left hand side, and by default, it is powered by the ACE editor. Other editors can also be plugged in (like the Blockly editor).
+The code editor is on the left hand side, and by default, it is powered by the ACE editor. Other editors can also be plugged in (like the structured-blocks editor).
 
-The canvas output is on the right hand side in an iframe, and it executes code using the ProcessingJS library. On Khan Academy, that iframe is on a separate domain so that users can't access Khan Academy user credentials. Be aware of that if running this on an authenticated domain.
+The output is on the right hand side in an iframe, and it executes code (either ProcessingJS code, HTML/CSS/JS, or SQL) . On Khan Academy, that iframe is on a separate domain so that users can't access Khan Academy user credentials. Be aware of that if running this on an authenticated domain.
 
 ![Diagram of live editor](https://cloud.githubusercontent.com/assets/297042/3902260/54a14b3c-22bb-11e4-847c-042374f687ba.png)
 
@@ -23,18 +23,20 @@ window.liveEditor = new LiveEditor(options);
 ```
 ## The life cycle of a code edit
 
-1. When the user types in code, that triggers the ACE editor's "change" event. See `LiveEditor.bind` in [live-editor.js](https://github.com/Khan/live-editor/blob/master/js/live-editor.js)
+This is the life cycle of a code edit for the ProcessingJS environment, there are some differences in HTML/CSS and SQL:
+
+1. When the user types in code, that triggers the ACE editor's "change" event. See `LiveEditor.bind` in [live-editor.js](https://github.com/Khan/live-editor/blob/master/js/live-editor.js#L195)
 2. LiveEditor posts a message to the exec iframe with the current code. See `LiveEditor.runCode` in [live-editor.js](https://github.com/Khan/live-editor/blob/master/js/live-editor.js)
-3. When the exec iframe receives a message with code in it, it will send it through a series of steps to check for errors. See `Output.runCode` in [output.js](https://github.com/Khan/live-editor/blob/master/js/output/shared/output.js)
+3. When the exec iframe receives a message with code in it, it will send it through a series of steps to check for errors. See `Output.runCode` in [output.js](https://github.com/Khan/live-editor/blob/master/js/live-editor.js#L1082)
   1. It will first send the code to the JSHint worker. That worker will respond back with any encountered errors.
   2. It will then send the code through BabyHint (not in a worker, as it's not super intensive), and will merge together JSHint errors and BabyHint errors. 
   3. It will then send the code and any associated tests (like for coding challenges) to the test worker. 
   4. If there are hint-related errors, it will display them using `Output.handleError`.  Otherwise, it will proceed to sending it to the associated output mechanism.
-4. Currently, the only output mechanism is `CanvasOutput`, but this could change in the future. When the code gets sent to `CanvasOutput`, it goes through a ProcessingJS-specific process. See `CanvasOutput.runCode` in [output.js](https://github.com/Khan/live-editor/blob/master/js/output/shared/output.js)
-  1. It first caches any images found in the code using `CanvasOutput.cacheImages`.
+4. When the code gets sent to `PJSOutput`, it goes through a ProcessingJS-specific process. See `PJSOutput.runCode` in [output.js](https://github.com/Khan/live-editor/blob/master/js/output/pjs/pjs-output.js#L685)
+  1. It first caches any images found in the code using the [PJSResourceCache](https://github.com/Khan/live-editor/blob/master/js/output/pjs/pjs-resource-cache.js).
   2. Then it sends the code to the ProcessingJS worker, which returns an error if the code is perceived to be "slow-running."
   3. If the worker doesn't report back in a given amount of time, it assumes that it has an infinite loop and reports an error to the user.
-  4. If there are no errors at this point, then it executes the code using `CanvasOutput.injectCode`
+  4. If there are no errors at this point, then it executes the code using [`PJSOutput.injectCode`](https://github.com/Khan/live-editor/blob/master/js/output/pjs/pjs-output.js#L843)
 
 ## Deep dive on the output components
 
