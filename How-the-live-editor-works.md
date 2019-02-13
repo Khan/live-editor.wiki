@@ -33,10 +33,8 @@ This is the life cycle of a code edit for the ProcessingJS environment, there ar
   3. It will then send the code and any associated tests (like for coding challenges) to the test worker. 
   4. If there are hint-related errors, it will display them using `Output.handleError`.  Otherwise, it will proceed to sending it to the associated output mechanism.
 4. When the code gets sent to `PJSOutput`, it goes through a ProcessingJS-specific process. See `PJSOutput.runCode` in [output.js](https://github.com/Khan/live-editor/blob/master/js/output/pjs/pjs-output.js#L685)
-  1. It first caches any images found in the code using the [PJSResourceCache](https://github.com/Khan/live-editor/blob/master/js/output/pjs/pjs-resource-cache.js).
-  2. Then it sends the code to the ProcessingJS worker, which returns an error if the code is perceived to be "slow-running."
-  3. If the worker doesn't report back in a given amount of time, it assumes that it has an infinite loop and reports an error to the user.
-  4. If there are no errors at this point, then it executes the code using [`PJSOutput.injectCode`](https://github.com/Khan/live-editor/blob/master/js/output/pjs/pjs-output.js#L843)
+  1. It first caches any images found in the code using the [PJSResourceCache](https://github.com/Khan/live-editor/blob/master/js/output/pjs/pjs-resource-cache.js) and executes the code using [`PJSOutput.injectCode`](https://github.com/Khan/live-editor/blob/master/js/output/pjs/pjs-output.js#L843)
+  2. The CodeInjector should have wrapped LoopProtector around any loops, so it will pop up a runtime error after a few seconds if it perceives long-running loops.
 
 ## Deep dive on the output components
 
@@ -66,12 +64,6 @@ This worker is used for checking user code against specified tests. This is used
 The tests are written using an interface defined by `OutputTester` in output-tester.js, and detailed in this [guide for challenge creators](https://docs.google.com/a/khanacademy.org/document/d/1pdEsv99ZUmrCNI-KZKD8hqlG9FLETaLINfDwiwWpyFk/edit). Basically, they look for particular structures in the code using the StructuredJS library, and decide to either accept the code or give a hint about what's wrong with the particular structure.
 
 Once the worker gets the results from `OutputTester`, it will return an array of test results and any errors encountered along the way.
-
-### ProcessingJS Worker
-
-See: [js/workers/pjs/worker.js](https://github.com/Khan/live-editor/blob/master/js/workers/pjs/worker.js), [js/workers/pjs/processing-stubs.js](https://github.com/Khan/live-editor/blob/master/js/workers/pjs/processing-stubs.js)
-
-This worker includes a stubs file for ProcessingJS, since we can't use `<canvas>` in workers. It calculates an estimated runtime cost for the code, by assigning a minimal cost to each non-canvas-related function and a higher cost to canvas-related functions, since canvas paints are more expensive. It then runs the code, and sends back an error if the total estimated runtime cost is above a particular threshold.
 
 ### ProcessingJS Code Injection
 
